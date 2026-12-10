@@ -1,0 +1,52 @@
+# Every link is inside the tailnet. {{HOMEPAGE_VAR_TS_HOST}} comes from .env (TS_HOST).
+# The status (RUNNING/ERROR) comes from the docker socket: homepage runs as PUID with
+# PGID = the docker group (DOCKER_GID in .env, see docker-compose.yml).
+- Services:
+    - Nextcloud:
+        href: https://{{HOMEPAGE_VAR_TS_HOST}}
+        icon: nextcloud.png
+        description: files · photos · calendar
+        server: local
+        container: homelab-nextcloud-1
+    - Gitea:
+        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8443
+        icon: gitea.png
+        description: git hosting
+        server: local
+        container: homelab-gitea-1
+    - Uptime Kuma:
+        href: https://{{HOMEPAGE_VAR_TS_HOST}}:9443
+        icon: uptime-kuma.png
+        description: monitoring & alerts
+        server: local
+        container: homelab-uptime-kuma-1
+    - Syncthing:
+        href: https://{{HOMEPAGE_VAR_TS_HOST}}:10443
+        icon: syncthing.png
+        description: folder sync
+        server: local
+        container: homelab-syncthing-1
+    - Vaultwarden:
+        href: https://{{HOMEPAGE_VAR_TS_HOST}}:11443
+        icon: vaultwarden.png
+        description: passwords
+        server: local
+        container: homelab-vaultwarden-1
+    - Netdata:
+        href: https://{{HOMEPAGE_VAR_TS_HOST}}:12443
+        icon: netdata.png
+        description: server metrics / temps
+        server: local
+        container: homelab-netdata-1
+    - Dozzle:
+        href: https://{{HOMEPAGE_VAR_TS_HOST}}:14443
+        icon: dozzle.png
+        description: live container logs
+        server: local
+        container: homelab-dozzle-1
+    - restic rest-server:
+        # no web UI: status only. Usage: rest:http://<user>:<pass>@server:8000/<user>
+        icon: restic.png
+        description: backup target (append-only), no UI
+        server: local
+        container: homelab-rest-server-1

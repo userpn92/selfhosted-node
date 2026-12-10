@@ -1,0 +1,12 @@
+[Unit]
+Description=homelab: server data backup (DB dumps + restic)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# runs as root: it reads data dirs owned by other uids (www-data, postgres), a normal user cannot
+WorkingDirectory=__REPO__
+ExecStart=__REPO__/scripts/server-backup.sh
+Nice=10
+IOSchedulingClass=idle

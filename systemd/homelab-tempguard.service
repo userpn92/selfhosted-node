@@ -1,0 +1,8 @@
+[Unit]
+Description=homelab: CPU temperature guard (notify; kill only if TEMP_GUARD_KILL=1)
+
+[Service]
+Type=oneshot
+# Not root: notify only. For TEMP_GUARD_KILL=1 remove the User= line below.
+User=__USER__
+ExecStart=__REPO__/scripts/check_temp_and_kill.sh

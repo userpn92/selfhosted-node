@@ -1,0 +1,8 @@
+[Unit]
+Description=homelab: daily disk health check (ZFS + SMART) → ntfy on problems
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__REPO__
+ExecStart=__REPO__/scripts/disk-health.sh

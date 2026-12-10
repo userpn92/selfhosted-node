@@ -1,0 +1,11 @@
+[Unit]
+Description=homelab: restic prune + check on rest-server repos
+
+[Service]
+Type=oneshot
+# runs as root: the rest-server container writes its repositories as root
+WorkingDirectory=__REPO__
+ExecStart=__REPO__/scripts/restic-maintenance.sh prune
+ExecStart=__REPO__/scripts/restic-maintenance.sh check
+Nice=15
+IOSchedulingClass=idle

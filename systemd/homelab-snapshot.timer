@@ -1,0 +1,9 @@
+[Unit]
+Description=homelab: hourly ZFS snapshot
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,23 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash syntax
+        run: for f in bootstrap.sh scripts/*.sh; do bash -n "$f"; done
+      - name: shellcheck
+        run: sudo apt-get install -y shellcheck && shellcheck -x bootstrap.sh scripts/*.sh
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: validate the compose file against .env.example
+        run: |
+          cp .env.example .env
+          docker compose --profile llm config --quiet

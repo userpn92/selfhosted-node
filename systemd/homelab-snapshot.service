@@ -1,0 +1,8 @@
+[Unit]
+Description=homelab: ZFS snapshot of DATA_ROOT
+
+[Service]
+Type=oneshot
+# runs as root: zfs snapshot/destroy (the script calls sudo, which fails for a normal user without a tty)
+WorkingDirectory=__REPO__
+ExecStart=__REPO__/scripts/zfs-snapshot.sh auto

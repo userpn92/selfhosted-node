@@ -1,0 +1,17 @@
+# Secrets: never in git (restic backs them up together with the data)
+.env
+*.env
+!.env.example
+config/rest-server/.htpasswd
+
+# Service data (volumes): restored from backup, not from git
+data/
+backups/
+
+# Local junk
+*.log
+*.swp
+.DS_Store
+
+# Scratch notes that may contain passwords
+codes*.txt

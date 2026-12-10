@@ -1,0 +1,48 @@
+// EXAMPLE Tailscale policy (https://login.tailscale.com/admin/acls).
+// Replace the placeholder users and addresses before using it.
+//
+// Intent:
+//   - The owner's devices can reach everything.
+//   - A device tagged tag:appliance never starts a connection, it only accepts them
+//     (for example an LLM API on :443).
+//   - Every other user of the tailnet gets only what is granted explicitly below.
+//
+// WARNING: never use "autogroup:member" as src with dst "*". It includes EVERY user ever invited
+// to the tailnet and would give them full access to the server and the laptops. The full grant
+// belongs to the owner's own login.
+//
+// After saving: Machines -> <device> -> Edit ACL tags -> tag:appliance
+{
+	"tagOwners": {
+		"tag:appliance": ["autogroup:admin"],
+	},
+
+	"grants": [
+		// Owner -> everything (including the server's exit node and subnet routes)
+		{"src": ["owner@example.com"], "dst": ["*"], "ip": ["*"]},
+
+		// A guest: ONLY the appliance API (https :443). Nothing else: no server, no laptop,
+		// no subnet routes, no exit node.
+		{"src": ["guest@example.com"], "dst": ["tag:appliance"], "ip": ["443"]},
+
+		// The appliance never appears as src, so it cannot open a connection to any device.
+	],
+
+	// Tailscale SSH: every user only to their own devices
+	"ssh": [
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+	],
+
+	// These run on every Save; if one fails, the policy is not saved.
+	// In tests, "src" must be a specific user or tag, not an autogroup.
+	"tests": [
+		{"src": "tag:appliance", "deny": ["100.64.0.10:22", "100.64.0.10:443", "100.64.0.10:8000"]},
+		{"src": "owner@example.com", "accept": ["100.64.0.10:22", "100.64.0.10:443", "tag:appliance:443"]},
+		{"src": "guest@example.com", "accept": ["tag:appliance:443"], "deny": ["100.64.0.10:22", "100.64.0.10:443", "100.64.0.11:22"]},
+	],
+}
