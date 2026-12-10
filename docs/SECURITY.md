@@ -29,6 +29,8 @@ machine or credential can be lost.
 
 ## Secrets
 
+- Every push is scanned for committed secrets by gitleaks over the full history (see the README).
+  A finding fails the build. A leaked secret must be rotated, not only deleted.
 - `.env` is git-ignored, and `.env.example` holds only placeholders. The bootstrap writes the
   Docker group id into `.env`, nothing else.
 - `.env` is included in the restic backup, so the backup repository password is the root of trust.

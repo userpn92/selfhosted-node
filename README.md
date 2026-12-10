@@ -57,6 +57,24 @@ make unlock      # after a reboot: load the ZFS key, mount, start Docker and ser
 - The scripts are plain bash, checked with `bash -n` and shellcheck in CI. The compose file is validated against `.env.example` in CI.
 - Secrets never enter git: `.env`, the rest-server `.htpasswd` and any scratch notes are ignored.
 
+## Secret scanning
+
+Every push and pull request runs [gitleaks](https://github.com/gitleaks/gitleaks) over the whole git
+history and the working tree (`.github/workflows/gitleaks.yml`), and it runs weekly as well so newer
+rules also check old commits. The binary is pinned to a version and verified against a SHA-256
+checksum stored in the workflow, and findings are redacted in the public log. Rules are the gitleaks
+defaults, extended in `.gitleaks.toml`; allow-list only confirmed false positives there.
+
+To check before a commit leaves your machine, install gitleaks and the optional hook:
+
+```
+pip install pre-commit && pre-commit install
+gitleaks git . --redact          # or scan the history by hand
+```
+
+If a scan ever finds a real secret, rotate it first. Removing it from git history does not undo
+the exposure.
+
 ## Licence
 
 MIT
