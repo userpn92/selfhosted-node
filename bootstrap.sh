@@ -125,6 +125,12 @@ log "tailscale: up (open the link if one is shown)"
 sudo tailscale up --ssh --hostname=server \
   --advertise-routes="${LAN_CIDR:-192.168.1.0/24}" \
   --advertise-exit-node
+# The tailnet address: rest-server, Gitea SSH and Syncthing sync bind to it (see docker-compose.yml)
+TS_IP_NOW="$(tailscale ip -4 | head -1)"
+if [[ -n "$TS_IP_NOW" ]]; then
+  if grep -q '^TS_IP=' "$HERE/.env"; then sed -i "s|^TS_IP=.*|TS_IP=$TS_IP_NOW|" "$HERE/.env"
+  else echo "TS_IP=$TS_IP_NOW" >> "$HERE/.env"; fi
+fi
 
 # Wake-on-LAN sender (WOL_MAC in .env), from another machine: ssh server wake-host
 sudo tee /usr/local/bin/wake-host >/dev/null <<EOF
@@ -162,7 +168,7 @@ sed "s|__REPO__|$HERE|g" "$HERE/config/smartd.conf" | sudo tee /etc/smartd.conf 
 sudo systemctl enable --now smartmontools 2>/dev/null || sudo systemctl enable --now smartd
 sudo systemctl restart smartmontools 2>/dev/null || sudo systemctl restart smartd
 # disk-health.sh runs as $USER and needs smartctl and zpool without a password
-echo "$USER ALL=(root) NOPASSWD: /usr/sbin/smartctl, /usr/sbin/zpool status *, /usr/sbin/zpool list *" \
+echo "$USER ALL=(root) NOPASSWD: /usr/sbin/smartctl, /usr/sbin/zpool status, /usr/sbin/zpool status *, /usr/sbin/zpool list, /usr/sbin/zpool list *" \
   | sudo tee /etc/sudoers.d/homelab-disk-health >/dev/null && sudo chmod 440 /etc/sudoers.d/homelab-disk-health
 if command -v zpool >/dev/null && zpool list -H tank >/dev/null 2>&1; then
   sudo systemctl enable --now zfs-scrub-monthly@tank.timer 2>/dev/null \
@@ -174,6 +180,7 @@ if [[ $WANT_COCKPIT -eq 1 ]]; then
   log "cockpit (+sensors plugin)"
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y cockpit
   sudo systemctl enable --now cockpit.socket
+  # the sensors plugin is installed only with a pinned version and checksum, see the script
   "$HERE/scripts/install-cockpit-sensors.sh" || echo "cockpit-sensors: skipped"
 fi
 

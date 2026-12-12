@@ -36,7 +36,7 @@ services:
   homepage:
     <<: *common
     image: ghcr.io/gethomepage/homepage:latest
-    ports: ["3002:3000"]
+    ports: ["${BIND_ADDR:-127.0.0.1}:3002:3000"]
     environment:
       <<: *common-env
       PUID: ${PUID:-1000}
@@ -55,7 +55,7 @@ services:
   uptime-kuma:
     <<: *common
     image: louislam/uptime-kuma:2
-    ports: ["3001:3001"]
+    ports: ["${BIND_ADDR:-127.0.0.1}:3001:3001"]
     volumes:
       - ${DATA_ROOT:-./data}/kuma:/app/data
       - /var/run/docker.sock:/var/run/docker.sock:ro   # docker container monitors
@@ -137,8 +137,8 @@ services:
       # Create the admin:  docker compose exec -u git gitea gitea admin user create --admin ...
       GITEA__security__INSTALL_LOCK: "true"
     ports:
-      - "3000:3000"
-      - "222:22"
+      - "${BIND_ADDR:-127.0.0.1}:3000:3000"
+      - "${TS_IP:-127.0.0.1}:222:22"
     volumes:
       - ${DATA_ROOT:-./data}/gitea:/data
       - /etc/timezone:/etc/timezone:ro
@@ -156,10 +156,9 @@ services:
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
     ports:
-      - "8384:8384"        # web UI
-      - "22000:22000/tcp"  # sync
-      - "22000:22000/udp"  # sync (QUIC)
-      - "21027:21027/udp"  # local discovery
+      - "${BIND_ADDR:-127.0.0.1}:8384:8384"   # web UI
+      - "${TS_IP:-127.0.0.1}:22000:22000/tcp"  # sync, tailnet only
+      - "${TS_IP:-127.0.0.1}:22000:22000/udp"  # sync (QUIC), tailnet only
     volumes:
       - ${DATA_ROOT:-./data}/syncthing:/var/syncthing
 
@@ -215,7 +214,7 @@ services:
       PHP_MEMORY_LIMIT: ${NC_PHP_MEMORY:-1G}
       PHP_UPLOAD_LIMIT: ${NC_UPLOAD_LIMIT:-16G}
       APACHE_BODY_LIMIT: 0
-    ports: ["8080:80"]
+    ports: ["${BIND_ADDR:-127.0.0.1}:8080:80"]
     volumes:
       - ${DATA_ROOT:-./data}/nextcloud/html:/var/www/html
       - ${DATA_ROOT:-./data}/nextcloud/data:/var/www/html/data
@@ -249,7 +248,7 @@ services:
       SIGNUPS_ALLOWED: ${VW_SIGNUPS_ALLOWED:-false}
       ADMIN_TOKEN: ${VW_ADMIN_TOKEN:-}
       ROCKET_PORT: 8222
-    ports: ["8222:8222"]
+    ports: ["${BIND_ADDR:-127.0.0.1}:8222:8222"]
     volumes:
       - ${DATA_ROOT:-./data}/vaultwarden:/data
 
@@ -286,6 +285,6 @@ services:
     environment:
       <<: *common-env
       OPTIONS: "--append-only --private-repos --prometheus"
-    ports: ["8000:8000"]
+    ports: ["${TS_IP:-127.0.0.1}:8000:8000"]
     volumes:
       - ${DATA_ROOT:-./data}/restic:/data

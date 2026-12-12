@@ -1,0 +1,8 @@
+[Unit]
+Description=homelab: alert that %i failed
+
+[Service]
+Type=oneshot
+# runs as root, so it can read the journal; ntfy.sh only logs when NTFY_TOPIC is empty
+WorkingDirectory=__REPO__
+ExecStart=/bin/sh -c '__REPO__/scripts/ntfy.sh "Unit failed" "%i failed. See: journalctl -u %i" high'

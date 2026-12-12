@@ -1,7 +1,7 @@
 # Shortcuts for the server. `make help` lists them.
 SHELL := /bin/bash
 COMPOSE := docker compose
-include .env
+-include .env
 export
 
 .PHONY: help up down pull update ps logs serve restic-user snapshot backup check nc-occ unlock disks

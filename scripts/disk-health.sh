@@ -53,6 +53,7 @@ for d in /dev/sd? /dev/nvme?n1; do
   [[ "${RALLOC:-0}" -gt 0 ]] && PROBLEMS+=("$d ($MODEL): Reallocated_Sector_Ct=$RALLOC, the disk is wearing out: plan a replacement")
   [[ "${OFFUN:-0}" -gt 0 ]]  && PROBLEMS+=("$d ($MODEL): Offline_Uncorrectable=$OFFUN")
   [[ "${UNCOR:-0}" -gt 0 ]]  && PROBLEMS+=("$d ($MODEL): Reported_Uncorrect=$UNCOR")
+  [[ "${TMOUT:-0}" -gt 0 ]]  && PROBLEMS+=("$d ($MODEL): Command_Timeout=$TMOUT, check the cable and power")
   [[ "${TEMP:-0}" -gt 50 ]]  && PROBLEMS+=("$d ($MODEL): ${TEMP}°C, check airflow")
   # CRC: only if it grew since the last run (cable)
   STATE="/var/tmp/homelab-crc-${d#/dev/}"; PREV="$(cat "$STATE" 2>/dev/null || echo 0)"

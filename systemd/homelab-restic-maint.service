@@ -1,4 +1,5 @@
 [Unit]
+OnFailure=homelab-alert@%n.service
 Description=homelab: restic prune + check on rest-server repos
 
 [Service]

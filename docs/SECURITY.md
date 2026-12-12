@@ -10,8 +10,17 @@ machine or credential can be lost.
 - **Valid TLS inside the tailnet.** `tailscale serve` terminates HTTPS with a Let's Encrypt
   certificate for the machine's tailnet name. Services that need a secure context, such as
   Nextcloud and Vaultwarden, are used through it.
-- **Dozzle and Open WebUI listen on 127.0.0.1 only.** Logs can contain secrets, so they are
-  reachable only through `tailscale serve`, never on the LAN.
+- **Listening addresses.** Web UIs bind to `BIND_ADDR` (default 127.0.0.1) and are reached
+  through `tailscale serve`. Services that other machines must reach directly (rest-server,
+  Gitea SSH, Syncthing sync) bind to `TS_IP`, the tailnet address. Nothing binds to 0.0.0.0, so
+  the LAN sees none of them unless you set `BIND_ADDR` to the LAN address on purpose.
+- **Root units run scripts from the user checkout.** The systemd units run as root and execute
+  scripts in the repository directory. Whoever can write there can run code as root, so keep it
+  owned by the admin user and not group-writable.
+- **Known limitation: Netdata.** It runs with `network_mode: host` and listens on port 19999 on
+  every interface, including the LAN, because host networking ignores the compose `ports`
+  setting. Block it with the host firewall (`ufw deny 19999` from the LAN) or drop the service if
+  that is not acceptable.
 - **Access policy.** `config/tailscale/acl.hujson` is an example: the owner reaches everything, a
   tagged appliance never starts a connection, and a guest gets one port on one device. It
   includes `tests`, which Tailscale runs on every save, and a warning not to use

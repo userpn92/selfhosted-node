@@ -71,7 +71,9 @@ docker compose exec -T gitea-db    pg_restore -U gitea    -d gitea     --clean -
 **The whole server.**
 
 1. Fresh Ubuntu Server, `git clone`, `./bootstrap.sh`. It stops once to ask you to fill in `.env`.
-2. Restore `.env` and `${DATA_ROOT}` from the second destination with `restic restore latest`.
-3. Unlock and mount the pool if used (`make unlock`), then `docker compose up -d` and
+2. Unlock and mount the pool if used (`./scripts/unlock.sh`) so `${DATA_ROOT}` exists on the
+   pool and not on the system disk.
+3. Restore `.env` and `${DATA_ROOT}` from the second destination with `restic restore latest`,
+   then `docker compose up -d` and
    `./scripts/tailscale-serve.sh`.
 4. Approve the subnet routes and the exit node again in the Tailscale admin.

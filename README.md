@@ -1,11 +1,11 @@
 # homelab
 
-A reproducible, self-hosted services node on one Ubuntu Server machine, kept entirely in git.
+A self-hosted services node on one Ubuntu Server machine, kept entirely in git.
 
 Principles:
 
 - **Everything in git, config is not data.** Compose file, scripts, units and configs live here. Service data lives under `DATA_ROOT` and is backed up, never committed.
-- **Reachable only through Tailscale.** No port forwarding. HTTPS with valid certificates comes from `tailscale serve`.
+- **Remote access only through Tailscale.** No port forwarding. HTTPS with valid certificates comes from `tailscale serve`. Web UIs listen on 127.0.0.1; rest-server, Gitea SSH and Syncthing sync listen on the Tailscale address.
 - **Backups that survive a compromised client.** The backup target is an append-only restic server. Pruning happens only on the server itself.
 - **The box tells you when it is unwell.** Disk health, CPU temperature and a heartbeat to an external checker send push alerts, and a dead server is noticed from outside.
 
